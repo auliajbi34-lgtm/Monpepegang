@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mond Pepe Gang – Mint</title>
+  <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.min.js"></script>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: black;
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .card {
+      background: #111;
+      border-radius: 16px;
+      padding: 30px;
+      width: 320px;
+      text-align: center;
+      box-shadow: 0 0 20px rgba(0,255,150,0.2);
+    }
+    h1 {
+      font-size: 22px;
+      margin-bottom: 10px;
+    }
+    p {
+      font-size: 14px;
+      opacity: 0.8;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 15px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #00ff99, #00ccff);
+      color: black;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:hover { opacity: 0.9; }
+    .opensea {
+      margin-top: 10px;
+      font-size: 13px;
+    }
+    a { color: #00ffcc; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>🐸 Mond Pepe Gang</h1>
+    <p>Limited NFT from the Neon Swamp</p>
+
+    <button onclick="connectWallet()">Connect Wallet</button>
+    <button onclick="mintNFT()">Mint NFT</button>
+
+    <div class="opensea">
+      <a href="#" target="_blank">View on OpenSea</a>
+    </div>
+
+    <p id="status"></p>
+  </div>
+
+  <script>
+    const contractAddress = "PASTE_CONTRACT_ADDRESS_HERE";
+    const abi = [
+      "function mint(uint256 amount) public payable"
+    ];
+
+    let provider;
+    let signer;
+    let contract;
+
+    async function connectWallet() {
+      if (window.ethereum) {
+        provider = new ethers.providers.Web3Provider(window.ethereum);
+        await provider.send("eth_requestAccounts", []);
+        signer = provider.getSigner();
+        contract = new ethers.Contract(contractAddress, abi, signer);
+        document.getElementById('status').innerText = "Wallet connected";
+      } else {
+        alert("Please install MetaMask");
+      }
+    }
+
+    async function mintNFT() {
+      try {
+        const tx = await contract.mint(1, { value: ethers.utils.parseEther("0") });
+        document.getElementById('status').innerText = "Minting...";
+        await tx.wait();
+        document.getElementById('status').innerText = "Mint success!";
+      } catch (err) {
+        document.getElementById('status').innerText = "Mint failed";
+      }
+    }
+  </script>
+</body>
+</html>
